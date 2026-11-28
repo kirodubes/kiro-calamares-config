@@ -11,6 +11,11 @@
   Erase disk page the checkbox is now bold, larger and Kiro blue. With the Calamares Tweak Tool set to encryption on,
   it is already ticked; the passphrase is still asked.
 
+- **NVIDIA auto-detect path: kiro-hwd is installed only when it is missing.** The chwd module ran
+  `pacman -S --needed kiro-hwd` in the target every time. It now checks for `/usr/bin/kiro-hwd` first, so the
+  `kiro-hwd-nemesis` twin on kiro-iso-next is kept; on this ISO nothing changes for users. Tested on riker with
+  kiro-iso-next (`driver=nonfreechwd`, 2026-11-28: twin kept, driver + flip fix written, kiro-audit 143/0/0).
+
 ### Technical Details
 - `partition.conf` gains `preCheckEncryption: false` (an upstream key; CTT sets it to `true` together with
   `enableLuksAutomatedPartitioning`). The branding stylesheet adds `#m_encryptCheckBox { font: bold 18px; color: #0195F7; }`.
@@ -19,7 +24,7 @@
 - Pairs with calamares 0002/0003 (KIRO-PKG-BUILD-CALAMARES) and kiro-calamares-tweak-tool 26.11-03.
 
 ### Files Modified
-- `etc/calamares/modules/partition.conf`, `etc/calamares/branding/kiro/stylesheet.qss`, `CHANGELOG.md`
+- `etc/calamares/modules/partition.conf`, `etc/calamares/branding/kiro/stylesheet.qss`, `usr/lib/calamares/modules/chwd/main.py`, `CHANGELOG.md`
 
 ## 2026.11.27
 
