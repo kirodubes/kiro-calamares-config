@@ -4,6 +4,32 @@
 
 ---
 
+## 2026.11.30
+
+### What Changed
+- **The normal NVIDIA boot entry now makes the login screen wait for the driver.** With `driver=nonfree` the chwd
+  module skipped everything, so kiro-hwd never ran and SDDM's X server could start before the NVIDIA driver had
+  loaded and crash ("Failed to read display number from pipe", a black screen; three riker installs on
+  2026-11-30). It now runs `kiro-hwd drm-wait --no-initramfs` in the target: offline, nothing downloaded.
+
+### Technical Details
+- New `_drm_wait_for_baked_driver()` in `chwd/main.py`, called for `driver=nonfree` only. It runs
+  `arch-chroot <root> kiro-hwd drm-wait --no-initramfs` when the target has `/usr/bin/kiro-hwd`; a failure is a
+  warning, never a failed install. `drm-wait` does nothing without an installed NVIDIA driver or a GPU that needs it.
+- The `initcpio` job comes right after `chwd` (settings.conf: chwd → initcpiocfg → initcpio), so the image is built
+  once, without the kms hook on a desktop. No NVIDIA modules go into the initramfs (no early KMS; see
+  kiro-hwd-nemesis 57b5b38).
+- Needs kiro-hwd with `drm-wait` on the ISO (kiro-hwd 887fa6f). Proven first on kiro-calamares-config-next
+  (ad0898c, eaf4b7f): riker fresh install with line 2, drm-wait ran, live files removed, 0 SDDM errors. `free` and `nonfreechwd` are unchanged
+  (`kiro-hwd install` writes the same files on `nonfreechwd`).
+
+- **kiro_final removes the live ISO's NVIDIA wait** (`71-kiro-live-nvidia-drm.rules`,
+  `kiro-live-nvidia-drm.target`, `display-manager.service.d/10-kiro-live-nvidia.conf`, new in kiro-iso's
+  airootfs). They only belong to the live session; installs get kiro-hwd's own files under other names.
+
+### Files Modified
+- `usr/lib/calamares/modules/chwd/main.py`, `usr/lib/calamares/modules/kiro_final/main.py`, `CHANGELOG.md`
+
 ## 2026.11.28
 
 ### What Changed
