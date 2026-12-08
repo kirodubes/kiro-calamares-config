@@ -4,6 +4,23 @@
 
 ---
 
+## 2026.12.08
+
+### What Changed
+- **Installed systems default to "Kiro Xfce"**: kiro-xfce now ships its own session (promoted from
+  kiro-xfce-nemesis) and hides the plain Xfce entry. Tested first in kiro-calamares-config-next (4ecffb3) on a
+  -next ISO in a VM: Calamares picks kiro-xfce, SDDM preselects "Kiro Xfce", plain Xfce is not listed, login works.
+
+### Technical Details
+- `kiro_displaymanager`: `kiro-xfce` (`/usr/bin/kiro-xfce-session`) sits just before `xfce` in the priority list.
+  `is_installed` needs both the session file and the executable, so an older kiro-xfce without them still gives
+  `xfce`.
+- Two docstring typos fixed; `.codespellrc` ignores the e-mail domain in the copyright header.
+
+### Files Modified
+- `usr/lib/calamares/modules/kiro_displaymanager/main.py`
+- `.codespellrc`
+
 ## 2026.11.30
 
 ### What Changed
