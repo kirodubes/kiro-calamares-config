@@ -56,7 +56,7 @@ There is no linter configured for this repo. The Python modules in `usr/lib/cala
 
 **Exec phase** (automated steps, in order):
 ```
-partition → mount
+kiro_ntfscheck → partition → mount
 → unpackfs@rootfs → kiro_kernel
 → machineid → locale → keyboard → localecfg
 → luksbootkeyfile → luksopenswaphookcfg
@@ -81,6 +81,7 @@ These live in [usr/lib/calamares/modules/](usr/lib/calamares/modules/). Each has
 
 | Module               | Position in exec     | Purpose                                                                                                          |
 |----------------------|----------------------|------------------------------------------------------------------------------------------------------------------|
+| `kiro_ntfscheck`     | First, before partition | On "alongside" / "manual": stops the install before any disk change when an NTFS partition is hibernated (Fast Startup), unclean or scheduled for check (`ntfs-3g.probe --readwrite` 13/14/15 + `ntfsresize --info` markers). Manual skips removable/USB disks |
 | `kiro_kernel`        | After unpackfs@rootfs | Detects every `vmlinuz-*` on the live medium, copies each to the target, generates a matching `mkinitcpio` preset, removes live-only preset artifacts (replaces the old `unpackfs@vmlinuz` step) |
 | `kiro_before`        | After networkcfg     | Pacman lock wait, keyring init, mkinitcpio preset rename (`kiro` → `linux.preset`), makepkg optimization         |
 | `kiro_remove_nvidia` | After kiro_before    | Reads `driver=` kernel param; removes NVIDIA on `free`; on `nonfree` and `nonfreechwd` leaves it (on `nonfreechwd` the `chwd` module decides) |
