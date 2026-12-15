@@ -62,7 +62,7 @@ kiro_ntfscheck → partition → mount
 → luksbootkeyfile → luksopenswaphookcfg
 → fstab → networkcfg
 → kiro_before → kiro_remove_nvidia → chwd
-→ initcpiocfg → initcpio → hwclock
+→ initcpiocfg → kiro_initcpio_hooks → initcpio → hwclock
 → services-systemd → kiro_packages
 → removeuser → users → kiro_displaymanager
 → kiro_ucode → grubcfg → kiro_bootloader
@@ -88,6 +88,7 @@ These live in [usr/lib/calamares/modules/](usr/lib/calamares/modules/). Each has
 | `chwd`               | After kiro_remove_nvidia | Runs `kiro-hwd install` (Kiro's NVIDIA picker, replaced CachyOS chwd 2026-11-03; fetched from `[nemesis_repo]` if the ISO lacks it) **only** on `driver=nonfreechwd`; picks the right driver for the detected GPU      |
 | `kiro_packages`      | After services-systemd | Installs the package selection, then removes installer-only packages post-install (replaces stock `packages@choice`) |
 | `kiro_displaymanager`| After users          | Configures the display manager and default session (replaces stock `displaymanager`)                            |
+| `kiro_initcpio_hooks`| After initcpiocfg     | Drops the busybox-only `resume` / `openswap` hooks from HOOKS when the initramfs is systemd-based (sd-encrypt + systemd-hibernate-resume do that work); a busybox HOOKS line is left alone |
 | `kiro_ucode`         | After kiro_displaymanager | Detects CPU (AMD/Intel via hwinfo), installs bundled `.pkg.tar.zst` from `/etc/calamares/packages/`         |
 | `kiro_bootloader`    | After grubcfg        | Installs the bootloader — systemd-boot on UEFI, `grub-install --target=i386-pc` + `grub-mkconfig` on BIOS (replaces stock `bootloader`) |
 | `kiro_final`         | Before preservefiles | Permissions, skel copy, live-only file cleanup, env config, bootloader cleanup, VM package removal, `broadcom-wl-dkms` removal unless Broadcom Wi-Fi (PCI 14e4, class 0280) is present, self-removal |

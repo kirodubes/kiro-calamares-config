@@ -7,6 +7,10 @@ and its --info only reports a volume scheduled for check. ntfs-3g.probe --readwr
 it alone. Which partitions a manual layout touches is not in GlobalStorage before the partition job, so manual checks
 every NTFS partition except those on removable or USB drives (an unplugged USB disk is often dirty, and rarely part
 of the layout). Idea from MainstreamOS's ntfscheck; our own code.
+
+Also the earliest exec step, so it first runs `btrfs device scan --forget` (idea from BigLinux): the live kernel can
+still list btrfs devices of an earlier (failed) install, and a stale entry makes the new mkfs.btrfs or mount pick the
+wrong device. Harmless without btrfs, never fatal.
 """
 
 import json
@@ -84,16 +88,38 @@ TEXTS = {
 }
 
 
+PRETTY = {
+    "en": "Checking Windows partitions",
+    "nl": "Windows-partities controleren",
+    "de": "Windows-Partitionen werden geprüft",
+    "es": "Comprobando las particiones de Windows",
+    "fr": "Vérification des partitions Windows",
+    "pt_BR": "Verificando as partições do Windows",
+    "ru": "Проверка разделов Windows",
+    "hu": "Windows-partíciók ellenőrzése",
+    "it": "Controllo delle partizioni di Windows",
+    "tr": "Windows bölümleri denetleniyor",
+    "pl": "Sprawdzanie partycji Windows",
+    "ja": "Windows パーティションを確認しています",
+    "zh_CN": "正在检查 Windows 分区",
+    "ro": "Se verifică partițiile Windows",
+}
+
+
 def pretty_name():
-    return "Checking Windows partitions"
+    return _pick(PRETTY)
+
+
+def _pick(table):
+    for lang in libcalamares.utils.gettext_languages():
+        for key in (lang.split(".")[0], lang.split("_")[0]):
+            if key in table:
+                return table[key]
+    return table["en"]
 
 
 def _texts():
-    for lang in libcalamares.utils.gettext_languages():
-        for key in (lang.split(".")[0], lang.split("_")[0]):
-            if key in TEXTS:
-                return TEXTS[key]
-    return TEXTS["en"]
+    return _pick(TEXTS)
 
 
 def _ntfs_partitions(skip_removable):
@@ -131,7 +157,20 @@ def _refused(device):
     return any(marker in output for marker in REFUSAL_MARKERS)
 
 
+def _forget_btrfs_devices():
+    try:
+        result = subprocess.run(["btrfs", "device", "scan", "--forget"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as e:
+        libcalamares.utils.warning(f"kiro_ntfscheck: btrfs device scan --forget failed: {e}")
+        return
+    # Without the btrfs module loaded /dev/btrfs-control is missing: nothing to forget, so only a debug line.
+    if result.returncode != 0:
+        libcalamares.utils.debug(f"kiro_ntfscheck: btrfs device scan --forget exit {result.returncode}: "
+                                 f"{result.stderr.strip()}")
+
+
 def run():
+    _forget_btrfs_devices()
     choice = (libcalamares.globalstorage.value("partitionChoices") or {}).get("install")
     if choice not in ("alongside", "manual"):
         libcalamares.utils.debug(f"kiro_ntfscheck: install choice '{choice}', nothing to check")

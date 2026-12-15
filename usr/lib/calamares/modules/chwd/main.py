@@ -56,8 +56,30 @@ _TRUSTED_MIRRORS = {
 }
 
 
+PRETTY = {
+    "en": "Checking the graphics driver",
+    "nl": "Het grafische stuurprogramma controleren",
+    "de": "Grafiktreiber wird geprüft",
+    "es": "Comprobando el controlador gráfico",
+    "fr": "Vérification du pilote graphique",
+    "pt_BR": "Verificando o driver de vídeo",
+    "ru": "Проверка графического драйвера",
+    "hu": "A grafikus illesztőprogram ellenőrzése",
+    "it": "Verifica del driver grafico",
+    "tr": "Grafik sürücüsü denetleniyor",
+    "pl": "Sprawdzanie sterownika graficznego",
+    "ja": "グラフィックドライバーを確認しています",
+    "zh_CN": "正在检查显卡驱动程序",
+    "ro": "Se verifică driverul grafic",
+}
+
+
 def pretty_name():
-    return "Installing the NVIDIA driver via kiro-hwd..."
+    for lang in libcalamares.utils.gettext_languages():
+        for key in (lang.split(".")[0], lang.split("_")[0]):
+            if key in PRETTY:
+                return PRETTY[key]
+    return PRETTY["en"]
 
 
 def kernel_cmdline(param_name, default=None):
