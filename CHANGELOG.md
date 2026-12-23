@@ -7,13 +7,13 @@
 ## 2026.12.23
 
 ### What Changed
-- **Manual partitioning refuses a wrong file system right away.** `/` has to be ext4, btrfs or xfs, and the EFI partition
-  FAT32. Another choice now stops on the partition page instead of failing halfway through the install.
+- **Manual partitioning warns about a wrong file system right away.** `/` should be ext4, btrfs or xfs, and the EFI partition
+  FAT32. Another choice now gives a warning that names the mistake before the install starts; the user can still continue.
 
 ### Technical Details
 - `directoryFilesystemRestrictions` in `partition.conf`, the same block the KiroTux installer already uses. The code reads
   `directory:` for every entry, `efi` included; upstream's comment (`mountpoint:`) is wrong.
-- Not tested in a Kiro install yet.
+- Tested on the v26.12.23 ISO (build 16:45): f2fs for `/` and ext4 for `/boot/efi` both warn. The warning is not translated.
 
 ### Files Modified
 - `etc/calamares/modules/partition.conf`, `CHANGELOG.md`
