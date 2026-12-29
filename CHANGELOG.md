@@ -4,6 +4,13 @@
 
 ---
 
+## 2026.12.29
+
+### What Changed
+- **Tested: Windows is in the boot menu straight after the installation** (no code change). Full installations from a test ISO, v27.01.02: next to a real Windows 11 on picard with
+  systemd-boot and a boot partition for Kiro alone, and in QEMU also GRUB, "Install alongside" and a Windows that was only half shut down. Windows' boot files stayed the same, both systems
+  start from the menu, `kiro-audit` 0 FAIL. Not tested yet: encryption next to Windows, and BitLocker.
+
 ## 2026.12.28
 
 ### What Changed
@@ -11,7 +18,7 @@
   "already registered" and made none for the new one. systemd-boot left its old entries behind.
 - **Windows is in the boot menu straight after the installation.** New step in `kiro_final`: it runs `kiro-windows-menu --auto` in the new system, so a Windows with its own EFI partition gets
   its line in systemd-boot (and Limine) before the first start. Skipped when the ISO's kiro-system-files is older than 26.12-37; never stops an installation (60 s limit, no keyboard input).
-  Tested from the live system on an installed Kiro with a pretend Windows; a full installation follows with the next ISO. File: `usr/lib/calamares/modules/kiro_final/main.py`.
+  Tested from the live system on an installed Kiro with a pretend Windows, then with full installations (see 2026.12.29). File: `usr/lib/calamares/modules/kiro_final/main.py`.
 
 ### Technical Details
 
