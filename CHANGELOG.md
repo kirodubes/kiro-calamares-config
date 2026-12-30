@@ -4,6 +4,14 @@
 
 ---
 
+## 2026.12.30
+
+### What Changed
+- `CLAUDE.md`: Calamares is built from our copy on GitHub (`kirodubes/calamares`), no longer from Codeberg.
+
+### Files Modified
+- see the lines above
+
 ## 2026.12.29
 
 ### What Changed
