@@ -9,7 +9,8 @@
 ### What Changed
 - **Tested: Windows is in the boot menu straight after the installation** (no code change). Full installations from a test ISO, v27.01.02: next to a real Windows 11 on picard with
   systemd-boot and a boot partition for Kiro alone, and in QEMU also GRUB, "Install alongside" and a Windows that was only half shut down. Windows' boot files stayed the same, both systems
-  start from the menu, `kiro-audit` 0 FAIL. Not tested yet: encryption next to Windows, and BitLocker.
+  start from the menu, `kiro-audit` 0 FAIL. Tested later: an encrypted Kiro
+  and BitLocker next to Windows in QEMU, and BitLocker with GRUB on a real computer (2026-12-30).
 
 ## 2026.12.28
 
