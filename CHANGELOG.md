@@ -4,6 +4,21 @@
 
 ---
 
+## 2026.12.31
+
+### What Changed
+- **F2FS is back in the list of file systems**, after ext4 (default), btrfs and xfs. It left on 2026-10-11 because "Swap to file" could hold up the first start for 90 seconds; calamares now
+  pins that file (patch 0022). **Needs calamares r38-18 or newer**: build and publish both together. Hibernation with a swap file works on it, on BIOS computers too.
+- **Windows no longer starts first after a new installation (systemd-boot).** Whoever once let Windows start by itself and then installed Kiro again, still got Windows first. The installer now
+  forgets that choice; a Linux entry somebody chose stays.
+
+### Technical Details
+- Copied from kiro-calamares-config-next after complete installations from a Kiro-next ISO in QEMU and on picard (v26.12.31), with hibernate.
+- systemd-boot keeps its default in the EFI variable `LoaderEntryDefault`, outside the disk. `forget_windows_default()` removes it only when it names Windows, and never fails the installation.
+
+### Files Modified
+- `etc/calamares/modules/partition.conf`, `usr/lib/calamares/modules/kiro_bootloader/main.py`
+
 ## 2026.12.30
 
 ### What Changed
