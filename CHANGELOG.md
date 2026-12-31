@@ -7,6 +7,8 @@
 ## 2026.12.31
 
 ### What Changed
+- **No "fsck failed" message at boot on XFS.** The `fsck` hook put `fsck.xfs`, a shell script, in an initramfs without a shell, so every boot logged `fsck failed with exit status 8`. It was harmless.
+  `kiro_initcpio_hooks` leaves the hook out on an XFS root; XFS repairs itself when it is mounted. ext4 and F2FS keep it. Tested with complete installations in QEMU from Kiro-next v27.01.01: XFS and ext4.
 - **No dead lines in the boot menu after "Replace a partition" (systemd-boot).** The EFI partition is kept then, so the boot lines and kernels (70 MB) of the replaced system stayed, and choosing one
   waited for a disk that no longer exists. The installer now removes them. Other systems keep their lines.
 - **F2FS is back in the list of file systems**, after ext4 (default), btrfs and xfs. It left on 2026-10-11 because "Swap to file" could hold up the first start for 90 seconds; calamares now
@@ -22,7 +24,7 @@
 - systemd-boot keeps its default in the EFI variable `LoaderEntryDefault`, outside the disk. `forget_windows_default()` removes it only when it names Windows, and never fails the installation.
 
 ### Files Modified
-- `usr/lib/calamares/modules/kiro_ntfscheck/main.py`
+- `usr/lib/calamares/modules/kiro_ntfscheck/main.py`, `usr/lib/calamares/modules/kiro_initcpio_hooks/main.py`
 - `etc/calamares/modules/partition.conf`, `usr/lib/calamares/modules/kiro_bootloader/main.py`
 
 ## 2026.12.30
