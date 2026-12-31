@@ -7,16 +7,22 @@
 ## 2026.12.31
 
 ### What Changed
+- **No dead lines in the boot menu after "Replace a partition" (systemd-boot).** The EFI partition is kept then, so the boot lines and kernels (70 MB) of the replaced system stayed, and choosing one
+  waited for a disk that no longer exists. The installer now removes them. Other systems keep their lines.
 - **F2FS is back in the list of file systems**, after ext4 (default), btrfs and xfs. It left on 2026-10-11 because "Swap to file" could hold up the first start for 90 seconds; calamares now
   pins that file (patch 0022). **Needs calamares r38-18 or newer**: build and publish both together. Hibernation with a swap file works on it, on BIOS computers too.
 - **Windows no longer starts first after a new installation (systemd-boot).** Whoever once let Windows start by itself and then installed Kiro again, still got Windows first. The installer now
   forgets that choice; a Linux entry somebody chose stays.
 
 ### Technical Details
+- `kiro_ntfscheck` notes the UUIDs of all filesystems before partitioning. `remove_replaced_entries()` in `kiro_bootloader` removes an entry only when every disk it names that was there before is
+  gone afterwards, according to both `lsblk` and `blkid`; a disk that was not connected, or a locked LUKS container, proves nothing. Never fails the installation. The same code as in
+  kiro-calamares-config-next (`bd5c15d`), tested there with complete installations in QEMU and twice on a real computer.
 - Copied from kiro-calamares-config-next after complete installations from a Kiro-next ISO in QEMU and on picard (v26.12.31), with hibernate.
 - systemd-boot keeps its default in the EFI variable `LoaderEntryDefault`, outside the disk. `forget_windows_default()` removes it only when it names Windows, and never fails the installation.
 
 ### Files Modified
+- `usr/lib/calamares/modules/kiro_ntfscheck/main.py`
 - `etc/calamares/modules/partition.conf`, `usr/lib/calamares/modules/kiro_bootloader/main.py`
 
 ## 2026.12.30
