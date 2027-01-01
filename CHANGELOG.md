@@ -4,6 +4,29 @@
 
 ---
 
+## 2027.01.01
+
+### Hibernate works with a swap partition you make by hand
+
+- **What Changed:** with manual partitioning and your own swap partition, the new system did not get the boot option it needs to come back from hibernation (`resume=`). It gets it now. "Swap (no Hibernate)", picked before under "Erase disk", no longer counts there. (`_swap_choice()` in `kiro_bootloader` and `kiro_final`.)
+
+### The text console gets a keyboard that exists
+
+- **What Changed:** with 54 of the 99 keyboard layouts, such as English (Australia) or Bosnian, it got a keymap that does not exist: an error at every start and US keys. Now it gets the keymap with the same letters. (`fix_keymap()` in `kiro_initcpio_hooks`.)
+
+### Russian, Greek, Arabic and other non-Latin keyboards: Alt+Shift shortcuts work
+
+- **What Changed:** you switch to the second layout, US, with Alt+Caps Lock. The old switch, Alt+Shift, blocked every shortcut with both keys. (`fix_layout_switch()` in `kiro_initcpio_hooks`; needs kiro-system-files 27.01-01.)
+
+### Slides
+
+- **What Changed:** new pictures of ArchLinux Tweak Tool and the Ohmychadwm app.
+
+### Technical Details and files
+
+- Copied from kiro-calamares-config-next (`a9a3f54`, `c41a050`, `b9e9a22`, `9d0cace`). Tested with two complete installations in QEMU from kiro-next-v27.01.02: BIOS + GRUB with an Australian keyboard and hibernate, UEFI + systemd-boot in Greek. Unit tests: `test-swap-choice.py`, `test-console-keymap.py`.
+- **Files Modified:** `main.py` of `kiro_bootloader`, `kiro_final` and `kiro_initcpio_hooks`, their tests, `slides/att.jpg`, `slides/ohmychadwm-tool.jpg`
+
 ## 2026.12.31
 
 ### What Changed
